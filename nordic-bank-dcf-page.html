@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nordic Bank DCF Model — Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --dnb: #4493f8;
+    --nordea: #3fb950;
+    --hand: #f78166;
+    --accent: #4493f8;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', -apple-system, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .repo-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .repo-icon {
+    width: 18px; height: 18px; opacity: 0.7;
+  }
+
+  .repo-path {
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .repo-path span {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+
+  .badge {
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .badge.python { color: #4493f8; border-color: #4493f830; background: #4493f810; }
+  .badge.finance { color: #3fb950; border-color: #3fb95030; background: #3fb95010; }
+  .badge.edu { color: #e3b341; border-color: #e3b34130; background: #e3b34110; }
+
+  .hero {
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 600px;
+    line-height: 1.7;
+  }
+
+  .section {
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section:last-child { border-bottom: none; }
+
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+    font-weight: 500;
+  }
+
+  .bank-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .bank-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bank-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .bank-card.dnb::before { background: var(--dnb); }
+  .bank-card.nordea::before { background: var(--nordea); }
+  .bank-card.hand::before { background: var(--hand); }
+
+  .bank-name {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .bank-exchange {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .bank-metric {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bank-metric:last-child { border-bottom: none; }
+
+  .bank-metric .label { color: var(--muted); }
+
+  .bank-metric .val { font-family: var(--mono); font-size: 12px; font-weight: 500; }
+
+  .val.up { color: var(--nordea); }
+  .val.down { color: var(--hand); }
+
+  .formula-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 2;
+    color: #cdd9e5;
+  }
+
+  .formula-block .comment { color: var(--muted); }
+  .formula-block .kw { color: #f78166; }
+  .formula-block .val { color: #79c0ff; }
+  .formula-block .eq { color: #e3b341; }
+  .formula-block .var { color: #7ee787; }
+
+  .file-tree {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 2;
+    color: #cdd9e5;
+  }
+
+  .file-tree .dir { color: var(--dnb); }
+  .file-tree .file { color: var(--muted); }
+  .file-tree .comment { color: #e3b341; font-style: italic; }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .result-bank-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .result-value {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .result-mkt {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .result-updown {
+    display: inline-block;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: var(--mono);
+    font-weight: 500;
+  }
+
+  .result-updown.up { background: #3fb95020; color: #3fb950; }
+  .result-updown.down { background: #f7816620; color: #f78166; }
+
+  .terminal {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .terminal-bar {
+    background: var(--surface2);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #f78166; }
+  .dot.y { background: #e3b341; }
+  .dot.g { background: #3fb950; }
+
+  .terminal-label {
+    margin-left: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .terminal-body {
+    padding: 1.25rem 1.5rem;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 2;
+    color: #cdd9e5;
+  }
+
+  .terminal-body .prompt { color: var(--nordea); }
+  .terminal-body .cmd { color: #e6edf3; }
+  .terminal-body .out { color: var(--muted); }
+  .terminal-body .highlight { color: #e3b341; }
+  .terminal-body .green { color: var(--nordea); }
+  .terminal-body .red { color: var(--hand); }
+  .terminal-body .blue { color: var(--dnb); }
+
+  .assumptions-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .assumptions-table th {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .assumptions-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .assumptions-table tr:last-child td { border-bottom: none; }
+
+  .assumptions-table .mono { font-family: var(--mono); font-size: 12px; }
+
+  .footer {
+    padding: 2rem 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  .cta-bar {
+    display: flex;
+    gap: 10px;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+
+  .cta-btn:hover { background: var(--surface2); text-decoration: none; }
+  .cta-btn.primary { background: #238636; border-color: #2ea043; color: #fff; }
+  .cta-btn.primary:hover { background: #2ea043; }
+
+  @media (max-width: 640px) {
+    .bank-grid, .results-grid { grid-template-columns: 1fr; }
+    .container { padding: 0 1rem; }
+    .hero h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <div class="repo-bar">
+      <svg class="repo-icon" viewBox="0 0 16 16" fill="#7d8590" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 110-1.5h1.75v-2h-8a1 1 0 00-.714 1.7.75.75 0 01-1.072 1.05A2.495 2.495 0 012 11.5v-9zm10.5-1V9h-8c-.356 0-.694.074-1 .208V2.5a1 1 0 011-1h8zM5 12.25v3.25a.25.25 0 00.4.2l1.45-1.087a.25.25 0 01.3 0L8.6 15.7a.25.25 0 00.4-.2v-3.25a.25.25 0 00-.25-.25h-3.5a.25.25 0 00-.25.25z"/>
+      </svg>
+      <div class="repo-path">your-username / <span>nordic-bank-dcf</span></div>
+    </div>
+    <div class="badges">
+      <span class="badge python">Python</span>
+      <span class="badge finance">Financial modelling</span>
+      <span class="badge edu">Corporate Finance</span>
+      <span class="badge">DDM / DCF</span>
+      <span class="badge">Nordic banks</span>
+    </div>
+
+    <div class="cta-bar">
+      <a class="cta-btn primary" href="https://github.com/your-username/nordic-bank-dcf">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        View on GitHub
+      </a>
+      <a class="cta-btn" href="#">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 2a5.53 5.53 0 00-3.594 1.342c-.766.66-1.321 1.52-1.464 2.383C1.266 6.095 0 7.555 0 9.318 0 11.366 1.708 13 3.781 13h8.906C14.502 13 16 11.57 16 9.773c0-1.636-1.242-2.969-2.834-3.194C12.923 4.007 10.69 2 8 2zm2.354 6.854-2 2a.5.5 0 01-.708 0l-2-2a.5.5 0 01.708-.708L7.5 9.293V5.5a.5.5 0 011 0v3.793l1.146-1.147a.5.5 0 01.708.708z"/></svg>
+        Download ZIP
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>Nordic Bank DCF Valuation Model</h1>
+    <p>A two-stage Dividend Discount Model valuing DNB, Nordea, and Handelsbanken using CAPM-derived cost of equity, explicit EPS projections, and Gordon Growth terminal value — with full sensitivity analysis and Excel export.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Banks covered</div>
+    <div class="bank-grid">
+      <div class="bank-card dnb">
+        <div class="bank-name">DNB</div>
+        <div class="bank-exchange">Oslo Stock Exchange · NOK</div>
+        <div class="bank-metric"><span class="label">ROE</span><span class="val">14.2%</span></div>
+        <div class="bank-metric"><span class="label">CET1</span><span class="val">18.3%</span></div>
+        <div class="bank-metric"><span class="label">Beta</span><span class="val">0.90</span></div>
+        <div class="bank-metric"><span class="label">EPS growth (1–5yr)</span><span class="val">7.0%</span></div>
+        <div class="bank-metric"><span class="label">Payout ratio</span><span class="val">70%</span></div>
+      </div>
+      <div class="bank-card nordea">
+        <div class="bank-name">Nordea</div>
+        <div class="bank-exchange">NASDAQ Helsinki · EUR</div>
+        <div class="bank-metric"><span class="label">ROE</span><span class="val">16.1%</span></div>
+        <div class="bank-metric"><span class="label">CET1</span><span class="val">16.4%</span></div>
+        <div class="bank-metric"><span class="label">Beta</span><span class="val">1.00</span></div>
+        <div class="bank-metric"><span class="label">EPS growth (1–5yr)</span><span class="val">8.0%</span></div>
+        <div class="bank-metric"><span class="label">Payout ratio</span><span class="val">75%</span></div>
+      </div>
+      <div class="bank-card hand">
+        <div class="bank-name">Handelsbanken</div>
+        <div class="bank-exchange">Stockholm Stock Exchange · SEK</div>
+        <div class="bank-metric"><span class="label">ROE</span><span class="val">12.8%</span></div>
+        <div class="bank-metric"><span class="label">CET1</span><span class="val">21.0%</span></div>
+        <div class="bank-metric"><span class="label">Beta</span><span class="val">0.80</span></div>
+        <div class="bank-metric"><span class="label">EPS growth (1–5yr)</span><span class="val">5.0%</span></div>
+        <div class="bank-metric"><span class="label">Payout ratio</span><span class="val">65%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Methodology</div>
+    <div class="formula-block">
+      <div><span class="comment"># Two-stage Dividend Discount Model</span></div>
+      <div></div>
+      <div><span class="kw">Intrinsic Value</span> <span class="eq">=</span> <span class="var">Σ</span> [ DPS<sub>t</sub> / (1 + Ke)<sup>t</sup> ] <span class="eq">+</span> TV / (1 + Ke)<sup>n</sup></div>
+      <div></div>
+      <div><span class="comment"># Cost of equity via CAPM</span></div>
+      <div><span class="kw">Ke</span> <span class="eq">=</span> <span class="val">Rf</span> + β × <span class="val">ERP</span></div>
+      <div></div>
+      <div><span class="comment"># Gordon Growth terminal value</span></div>
+      <div><span class="kw">TV</span> <span class="eq">=</span> DPS<sub>n+1</sub> / (<span class="val">Ke</span> <span class="eq">−</span> <span class="var">g</span>)</div>
+    </div>
+
+    <div style="margin-top: 1.25rem;">
+      <table class="assumptions-table">
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Value</th>
+            <th>Source / rationale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Risk-free rate</td><td class="mono">3.5%</td><td>10yr Nordic government bond average</td></tr>
+          <tr><td>Equity risk premium</td><td class="mono">5.0%</td><td>Damodaran (2024) — Western Europe</td></tr>
+          <tr><td>Terminal growth rate</td><td class="mono">2.0%</td><td>Long-run nominal GDP, Norway/Nordics</td></tr>
+          <tr><td>Projection horizon</td><td class="mono">10 years</td><td>Standard for large-cap Nordic banks</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Valuation output (base case)</div>
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="result-bank-label">DNB</div>
+        <div class="result-value" style="color: var(--dnb)">NOK 218</div>
+        <div class="result-mkt">vs market NOK 195</div>
+        <span class="result-updown up">+11.8% upside</span>
+      </div>
+      <div class="result-card">
+        <div class="result-bank-label">Nordea</div>
+        <div class="result-value" style="color: var(--nordea)">EUR 13.2</div>
+        <div class="result-mkt">vs market EUR 12.4</div>
+        <span class="result-updown up">+6.5% upside</span>
+      </div>
+      <div class="result-card">
+        <div class="result-bank-label">Handelsbanken</div>
+        <div class="result-value" style="color: var(--hand)">SEK 108</div>
+        <div class="result-mkt">vs market SEK 115</div>
+        <span class="result-updown down">−6.1% downside</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">How to run</div>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <span class="terminal-label">bash</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="prompt">$ </span><span class="cmd">git clone https://github.com/your-username/nordic-bank-dcf</span></div>
+        <div><span class="prompt">$ </span><span class="cmd">cd nordic-bank-dcf</span></div>
+        <div><span class="prompt">$ </span><span class="cmd">pip install -r requirements.txt</span></div>
+        <div><span class="prompt">$ </span><span class="cmd">python models/run_valuation.py</span></div>
+        <div>&nbsp;</div>
+        <div><span class="highlight">==================================================</span></div>
+        <div><span class="highlight">  DNB — DCF Valuation Summary</span></div>
+        <div><span class="highlight">==================================================</span></div>
+        <div><span class="out">  Cost of equity (CAPM): </span><span class="blue">8.00%</span></div>
+        <div><span class="out">  PV of dividends:       </span><span class="blue">NOK 89.4</span></div>
+        <div><span class="out">  PV of terminal value:  </span><span class="blue">NOK 128.9</span></div>
+        <div><span class="out">  Intrinsic value/share: </span><span class="green">NOK 218.3</span></div>
+        <div><span class="out">  Market price:          </span><span class="out">NOK 195.0</span></div>
+        <div><span class="out">  Implied upside:        </span><span class="green">+11.9%</span></div>
+        <div>&nbsp;</div>
+        <div><span class="green">✓ Saved to outputs/nordic_bank_dcf.xlsx</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Repository structure</div>
+    <div class="file-tree">
+      <div><span class="dir">nordic-bank-dcf/</span></div>
+      <div>├── README.md</div>
+      <div>├── requirements.txt</div>
+      <div>├── <span class="dir">models/</span></div>
+      <div>│   ├── dcf_engine.py     <span class="comment">← Core DDM class + sensitivity matrix</span></div>
+      <div>│   ├── assumptions.py    <span class="comment">← Bank-specific inputs</span></div>
+      <div>│   └── run_valuation.py  <span class="comment">← Main script + Excel export</span></div>
+      <div>├── <span class="dir">notebooks/</span></div>
+      <div>│   └── Nordic_Bank_DCF.ipynb</div>
+      <div>└── <span class="dir">outputs/</span></div>
+      <div>    └── nordic_bank_dcf.xlsx</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Built for educational purposes · Not investment advice · Sources: DNB, Nordea, Handelsbanken Annual Reports 2023 · Damodaran (2024)
+</div>
+
+</body>
+</html>
